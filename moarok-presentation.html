@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoaRok — 회의록 앱 소개</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0B0F1A;
+    --surface:   #131929;
+    --surface2:  #1A2236;
+    --border:    rgba(255,255,255,0.07);
+    --text:      #F0F4FF;
+    --muted:     #7B8DB3;
+    --subtle:    #3B4B6B;
+    --accent:    #6B7FFF;
+    --accent-2:  #4F5FD4;
+    --green:     #34D27A;
+    --amber:     #FFBA4A;
+    --red:       #FF5C5C;
+    --radius:    12px;
+    --radius-sm: 6px;
+    --font:      'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: #050810;
+    font-family: var(--font);
+    overflow: hidden;
+  }
+
+  /* ── SLIDE CONTAINER ── */
+  .deck {
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  .slide {
+    width: 100%; height: 100%;
+    position: absolute; inset: 0;
+    display: none;
+    background: var(--bg);
+  }
+  .slide.active { display: flex; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar {
+    position: fixed; top: 0; left: 0;
+    height: 2px; background: var(--accent);
+    transition: width 0.3s ease;
+    z-index: 100;
+  }
+
+  /* ── NAV ── */
+  .nav {
+    position: fixed; bottom: 32px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; align-items: center; gap: 8px;
+    z-index: 100;
+  }
+  .nav-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--subtle);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .nav-dot.active { width: 20px; border-radius: 3px; background: var(--accent); }
+
+  .nav-btn {
+    position: fixed; top: 50%;
+    transform: translateY(-50%);
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    color: var(--muted); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; transition: all 0.2s;
+    z-index: 100;
+  }
+  .nav-btn:hover { background: rgba(107,127,255,0.15); color: var(--accent); border-color: var(--accent); }
+  #btn-prev { left: 20px; }
+  #btn-next { right: 20px; }
+
+  /* ── SLIDE NUMBER ── */
+  .slide-num {
+    position: fixed; bottom: 32px; right: 40px;
+    font-size: 11px; color: var(--subtle);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.05em;
+    z-index: 100;
+  }
+
+  /* ════════════════════
+     SLIDE 1 — TITLE
+  ════════════════════ */
+  .s1 {
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 40%, #1A245C 0%, #0B0F1A 70%);
+  }
+
+  .s1-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 99px;
+    border: 1px solid rgba(107,127,255,0.3);
+    background: rgba(107,127,255,0.08);
+    font-size: 11px; font-weight: 500; letter-spacing: 0.08em;
+    color: var(--accent); text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+  .s1-badge::before {
+    content: ''; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+
+  .s1-logo {
+    font-size: 72px; font-weight: 700; letter-spacing: -0.03em;
+    color: var(--text); line-height: 1;
+    margin-bottom: 16px;
+  }
+  .s1-logo span { color: var(--accent); }
+
+  .s1-sub {
+    font-size: 20px; color: var(--muted); font-weight: 300;
+    letter-spacing: -0.01em;
+    margin-bottom: 48px;
+  }
+
+  .s1-tags {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .tag {
+    padding: 6px 14px; border-radius: var(--radius-sm);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 12px; color: var(--muted); font-weight: 400;
+  }
+
+  .s1-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, transparent, var(--border), transparent);
+    margin: 40px auto;
+  }
+
+  .s1-meta {
+    font-size: 12px; color: var(--subtle);
+    letter-spacing: 0.04em;
+  }
+
+  /* ════════════════════
+     SLIDE 2 — OVERVIEW
+  ════════════════════ */
+  .s2 { flex-direction: column; padding: 60px 80px; }
+
+  .slide-eyebrow {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .slide-title {
+    font-size: 36px; font-weight: 700; color: var(--text);
+    letter-spacing: -0.02em; line-height: 1.2;
+    margin-bottom: 6px;
+  }
+  .slide-desc {
+    font-size: 15px; color: var(--muted); font-weight: 300;
+    margin-bottom: 40px;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    flex: 1;
+  }
+
+  .ov-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    display: flex; flex-direction: column;
+    gap: 12px;
+    position: relative; overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .ov-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--accent), transparent);
+    opacity: 0.4;
+  }
+
+  .ov-icon {
+    width: 36px; height: 36px; border-radius: 8px;
+    background: rgba(107,127,255,0.12);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 17px;
+  }
+  .ov-screen-num {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--accent); opacity: 0.7;
+    text-transform: uppercase;
+  }
+  .ov-name {
+    font-size: 15px; font-weight: 600; color: var(--text);
+    line-height: 1.3;
+  }
+  .ov-desc {
+    font-size: 12px; color: var(--muted); line-height: 1.6;
+    flex: 1;
+  }
+
+  .overview-grid-2 {
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: 16px;
+  }
+
+  /* ════════════════════
+     SLIDE 3–9 — SCREEN DETAIL
+  ════════════════════ */
+  .s-detail {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .detail-left {
+    width: 52%;
+    padding: 60px 56px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-right: 1px solid var(--border);
+  }
+
+  .detail-right {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 48px 40px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .detail-right::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 60% 40%, rgba(107,127,255,0.08) 0%, transparent 70%);
+  }
+
+  /* phone mockup */
+  .phone {
+    width: 220px;
+    background: #0A0E18;
+    border-radius: 36px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    padding: 16px 12px;
+    position: relative; z-index: 1;
+    box-shadow:
+      0 0 0 6px rgba(255,255,255,0.03),
+      0 32px 80px rgba(0,0,0,0.5),
+      0 4px 16px rgba(107,127,255,0.15);
+    min-height: 420px;
+    display: flex; flex-direction: column;
+  }
+
+  .phone-notch {
+    width: 60px; height: 5px; border-radius: 3px;
+    background: rgba(255,255,255,0.15);
+    margin: 0 auto 12px;
+  }
+
+  .phone-screen {
+    flex: 1;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bg);
+    padding: 12px;
+    display: flex; flex-direction: column;
+    gap: 8px;
+  }
+
+  /* screen-specific content */
+  .ph-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2px;
+  }
+  .ph-topbar-title {
+    font-size: 13px; font-weight: 600; color: var(--text);
+  }
+  .ph-topbar-icon {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: var(--surface2); display: flex;
+    align-items: center; justify-content: center;
+    font-size: 10px;
+  }
+
+  .ph-card {
+    background: var(--surface);
+    border-radius: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .ph-card-title { font-size: 10px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .ph-card-sub { font-size: 9px; color: var(--muted); }
+  .ph-card-badge {
+    display: inline-block; font-size: 8px; padding: 2px 7px;
+    border-radius: 99px; margin-top: 5px; font-weight: 500;
+  }
+  .badge-blue { background: rgba(107,127,255,0.15); color: var(--accent); }
+  .badge-green { background: rgba(52,210,122,0.15); color: var(--green); }
+  .badge-amber { background: rgba(255,186,74,0.15); color: var(--amber); }
+
+  .ph-tag-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+
+  .ph-divider { height: 1px; background: var(--border); }
+
+  .ph-rec-button {
+    width: 54px; height: 54px; border-radius: 50%;
+    background: var(--accent);
+    margin: 8px auto 4px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 24px rgba(107,127,255,0.4);
+  }
+
+  .ph-waveform {
+    height: 32px;
+    background: var(--surface2);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 2px; padding: 0 8px;
+    overflow: hidden;
+  }
+  .ph-wave-bar {
+    width: 3px; border-radius: 2px; background: var(--accent); opacity: 0.7;
+  }
+
+  .ph-cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
+  }
+  .ph-cal-day {
+    aspect-ratio: 1;
+    font-size: 7.5px; display: flex; align-items: center; justify-content: center;
+    border-radius: 4px; color: var(--muted);
+  }
+  .ph-cal-day.has-event { background: rgba(107,127,255,0.12); color: var(--accent); font-weight: 600; }
+  .ph-cal-day.today { background: var(--accent); color: white; font-weight: 700; }
+  .ph-cal-header { font-size: 7px; color: var(--subtle); text-align: center; }
+
+  .ph-task-item {
+    display: flex; align-items: center; gap: 7px;
+    padding: 7px 0;
+  }
+  .ph-task-check {
+    width: 13px; height: 13px; border-radius: 4px;
+    border: 1.5px solid var(--subtle); flex-shrink: 0;
+  }
+  .ph-task-check.done { background: var(--green); border-color: var(--green); }
+  .ph-task-text { font-size: 9px; color: var(--text); }
+  .ph-task-text.done { color: var(--muted); text-decoration: line-through; }
+
+  .ph-briefing-wave {
+    height: 48px;
+    display: flex; align-items: center; justify-content: center;
+    gap: 3px;
+  }
+
+  .ph-onboard-step {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--subtle);
+  }
+  .ph-onboard-step.active { background: var(--accent); width: 20px; border-radius: 4px; }
+
+  /* detail text section */
+  .feature-list { display: flex; flex-direction: column; gap: 14px; margin-top: 28px; }
+  .feature-item {
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .feature-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--accent); margin-top: 7px; flex-shrink: 0;
+  }
+  .feature-text {
+    font-size: 14px; color: var(--muted); line-height: 1.65; font-weight: 300;
+  }
+  .feature-text strong { color: var(--text); font-weight: 500; }
+
+  .screen-tag {
+    display: inline-block; padding: 4px 12px; border-radius: 99px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(107,127,255,0.1); color: var(--accent);
+    border: 1px solid rgba(107,127,255,0.2);
+    margin-bottom: 20px;
+  }
+
+  /* ════════════════════
+     SLIDE LAST — SUMMARY
+  ════════════════════ */
+  .s-last {
+    flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, #1A245C 0%, #0B0F1A 70%);
+  }
+
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; width: 100%; max-width: 800px;
+    margin: 40px 0;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    text-align: left;
+  }
+  .summary-icon { font-size: 20px; margin-bottom: 8px; }
+  .summary-label { font-size: 11px; color: var(--muted); font-weight: 400; line-height: 1.5; }
+
+  .cta-text {
+    font-size: 13px; color: var(--muted); margin-top: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<button class="nav-btn" id="btn-prev">‹</button>
+<button class="nav-btn" id="btn-next">›</button>
+<div class="nav" id="dots"></div>
+<div class="slide-num" id="slide-num"></div>
+
+<div class="deck" id="deck">
+
+  <!-- ══ SLIDE 1 · TITLE ══ -->
+  <div class="slide s1 active">
+    <div class="s1-badge">Product Overview</div>
+    <div class="s1-logo">Moa<span>Rok</span></div>
+    <div class="s1-sub">AI 기반 회의 자동 기록 & 실행 관리 앱</div>
+    <div class="s1-tags">
+      <span class="tag">📱 모바일 앱</span>
+      <span class="tag">🎙 AI 음성 인식</span>
+      <span class="tag">📋 자동 회의록</span>
+      <span class="tag">✅ 태스크 관리</span>
+      <span class="tag">🔔 브리핑 알림</span>
+    </div>
+    <div class="s1-line"></div>
+    <div class="s1-meta">총 8개 주요 화면 · 회의 기록부터 실행까지 완결</div>
+  </div>
+
+  <!-- ══ SLIDE 2 · OVERVIEW ══ -->
+  <div class="slide s2">
+    <div class="slide-eyebrow">App Overview</div>
+    <div class="slide-title">8개 주요 화면 구성</div>
+    <div class="slide-desc">온보딩부터 회의 녹음, AI 요약, 할 일 관리까지 — 회의의 전 주기를 커버합니다.</div>
+
+    <div class="overview-grid">
+      <div class="ov-card">
+        <div class="ov-icon">👋</div>
+        <div>
+          <div class="ov-screen-num">Screen 01</div>
+          <div class="ov-name">온보딩</div>
+        </div>
+        <div class="ov-desc">앱 핵심 가치 소개 및 계정 연동 / 권한 설정 안내</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon">📅</div>
+        <div>
+          <div class="ov-screen-num">Screen 02</div>
+          <div class="ov-name">캘린더 뷰</div>
+        </div>
+        <div class="ov-desc">월별 회의 일정 시각화 및 빠른 회의 접근</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon">🎙</div>
+        <div>
+          <div class="ov-screen-num">Screen 03</div>
+          <div class="ov-name">새 녹음 시작</div>
+        </div>
+        <div class="ov-desc">회의 메타데이터 입력 및 녹음 세션 초기화</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon">⏺</div>
+        <div>
+          <div class="ov-screen-num">Screen 04</div>
+          <div class="ov-name">녹음 화면</div>
+        </div>
+        <div class="ov-desc">실시간 음성 녹음, 파형 시각화, 메모 추가</div>
+      </div>
+    </div>
+    <div class="overview-grid overview-grid-2" style="display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:16px;">
+      <div class="ov-card">
+        <div class="ov-icon">📄</div>
+        <div>
+          <div class="ov-screen-num">Screen 05</div>
+          <div class="ov-name">회의 상세</div>
+        </div>
+        <div class="ov-desc">AI 요약, 전문 텍스트, 참여자 정보 확인</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon">🔊</div>
+        <div>
+          <div class="ov-screen-num">Screen 06</div>
+          <div class="ov-name">음성 브리핑</div>
+        </div>
+        <div class="ov-desc">AI가 회의 요약을 음성으로 브리핑 재생</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon">✅</div>
+        <div>
+          <div class="ov-screen-num">Screen 07</div>
+          <div class="ov-name">할 일 관리</div>
+        </div>
+        <div class="ov-desc">회의에서 도출된 액션 아이템 추적 및 완료 처리</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-icon">👤</div>
+        <div>
+          <div class="ov-screen-num">Screen 08</div>
+          <div class="ov-name">마이페이지</div>
+        </div>
+        <div class="ov-desc">계정 설정, 알림 설정, 구독 플랜 관리</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 3 · 온보딩 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 01 · Onboarding</div>
+      <div class="slide-eyebrow">첫인상이 곧 전환율</div>
+      <div class="slide-title">온보딩</div>
+      <div class="slide-desc">앱의 핵심 가치를 3단계로 소개하고<br>권한 및 계정 연동을 자연스럽게 유도합니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>단계형 소개 플로우</strong> — 슬라이드 방식으로 핵심 기능 3가지를 순차 안내</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>마이크 권한 요청</strong> — 녹음 기능 활성화를 위한 네이티브 권한 안내</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>캘린더 연동 안내</strong> — Google / 네이티브 캘린더 연동으로 회의 자동 감지</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>건너뛰기 옵션</strong> — 기존 사용자를 위한 바로 시작 경로 제공</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; padding:8px 0;">
+            <div style="font-size:32px;">🎙</div>
+            <div style="font-size:12px; font-weight:700; color:var(--text); text-align:center; line-height:1.4;">회의를 자동으로<br>기록하세요</div>
+            <div style="font-size:9px; color:var(--muted); text-align:center; line-height:1.6;">AI가 실시간으로 음성을 인식하여<br>회의록을 자동 생성합니다</div>
+          </div>
+          <div style="display:flex; justify-content:center; gap:6px; margin:4px 0 8px;">
+            <div class="ph-onboard-step active"></div>
+            <div class="ph-onboard-step"></div>
+            <div class="ph-onboard-step"></div>
+          </div>
+          <div style="background:var(--accent); border-radius:8px; padding:9px; text-align:center; font-size:10px; font-weight:600; color:white;">
+            다음
+          </div>
+          <div style="text-align:center; margin-top:6px; font-size:9px; color:var(--subtle);">건너뛰기</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 4 · 캘린더 뷰 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 02 · Calendar View</div>
+      <div class="slide-eyebrow">회의 일정의 중심</div>
+      <div class="slide-title">캘린더 뷰</div>
+      <div class="slide-desc">월별 달력 위에 회의 이벤트를 시각화하고<br>빠르게 녹음 및 회의록에 접근합니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>월별 달력 뷰</strong> — 회의 예정일에 닷 마커 표시, 탭으로 상세 이동</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>오늘의 회의 리스트</strong> — 선택한 날짜의 회의 목록을 카드 형태로 표시</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>빠른 녹음 시작</strong> — FAB(+) 버튼으로 즉시 새 녹음 세션 진입</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>상태 배지</strong> — 녹음 완료 / 요약 중 / 처리 완료 상태를 색상으로 구분</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-topbar">
+            <div class="ph-topbar-title">2025년 6월</div>
+            <div class="ph-topbar-icon">+</div>
+          </div>
+          <!-- weekday headers -->
+          <div class="ph-cal-grid">
+            <div class="ph-cal-header">일</div><div class="ph-cal-header">월</div>
+            <div class="ph-cal-header">화</div><div class="ph-cal-header">수</div>
+            <div class="ph-cal-header">목</div><div class="ph-cal-header">금</div>
+            <div class="ph-cal-header">토</div>
+          </div>
+          <div class="ph-cal-grid">
+            <div class="ph-cal-day"></div><div class="ph-cal-day">2</div>
+            <div class="ph-cal-day has-event">3</div><div class="ph-cal-day">4</div>
+            <div class="ph-cal-day has-event">5</div><div class="ph-cal-day">6</div><div class="ph-cal-day">7</div>
+            <div class="ph-cal-day">8</div><div class="ph-cal-day today">9</div>
+            <div class="ph-cal-day">10</div><div class="ph-cal-day has-event">11</div>
+            <div class="ph-cal-day">12</div><div class="ph-cal-day has-event">13</div><div class="ph-cal-day">14</div>
+            <div class="ph-cal-day">15</div><div class="ph-cal-day">16</div>
+            <div class="ph-cal-day has-event">17</div><div class="ph-cal-day">18</div>
+            <div class="ph-cal-day">19</div><div class="ph-cal-day">20</div><div class="ph-cal-day has-event">21</div>
+          </div>
+          <div class="ph-divider"></div>
+          <div style="font-size:9px; color:var(--muted); font-weight:500; margin-top:4px;">오늘의 회의</div>
+          <div class="ph-card">
+            <div class="ph-card-title">주간 팀 스탠드업</div>
+            <div class="ph-card-sub">오전 10:00 · 30분</div>
+            <div class="ph-tag-row">
+              <span class="ph-card-badge badge-green">녹음 완료</span>
+            </div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-card-title">프로덕트 리뷰</div>
+            <div class="ph-card-sub">오후 2:00 · 1시간</div>
+            <div class="ph-tag-row">
+              <span class="ph-card-badge badge-amber">요약 중</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 5 · 녹음 플로우 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 03–04 · Recording Flow</div>
+      <div class="slide-eyebrow">핵심 기능</div>
+      <div class="slide-title">녹음 시작 &<br>녹음 화면</div>
+      <div class="slide-desc">회의 정보 설정부터 실시간 녹음까지<br>2단계 플로우로 간소화했습니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>회의 메타데이터 입력</strong> — 제목, 참여자, 프로젝트 태그 사전 설정</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>실시간 파형 시각화</strong> — 음성 입력을 파형 그래프로 즉각 피드백</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>타임스탬프 메모</strong> — 녹음 중 중요 순간에 즉시 텍스트 메모 추가</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>백그라운드 녹음</strong> — 앱 비활성 시에도 녹음 세션 유지 지원</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>일시정지 / 재개</strong> — 자연스러운 휴식 구간 처리로 AI 정확도 향상</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-topbar">
+            <div class="ph-topbar-title">녹음 중</div>
+            <div style="font-size:9px; color:var(--red); font-weight:600;">● 12:34</div>
+          </div>
+          <div class="ph-card">
+            <div class="ph-card-title">주간 팀 스탠드업</div>
+            <div class="ph-tag-row">
+              <span class="ph-card-badge badge-blue">팀 회의</span>
+              <span class="ph-card-badge badge-blue">6명</span>
+            </div>
+          </div>
+          <div class="ph-waveform">
+            <div class="ph-wave-bar" style="height:8px"></div>
+            <div class="ph-wave-bar" style="height:18px"></div>
+            <div class="ph-wave-bar" style="height:12px"></div>
+            <div class="ph-wave-bar" style="height:24px"></div>
+            <div class="ph-wave-bar" style="height:10px"></div>
+            <div class="ph-wave-bar" style="height:20px"></div>
+            <div class="ph-wave-bar" style="height:14px"></div>
+            <div class="ph-wave-bar" style="height:28px"></div>
+            <div class="ph-wave-bar" style="height:8px"></div>
+            <div class="ph-wave-bar" style="height:16px"></div>
+            <div class="ph-wave-bar" style="height:22px"></div>
+            <div class="ph-wave-bar" style="height:10px"></div>
+          </div>
+          <div class="ph-rec-button">⏸</div>
+          <div style="display:flex; gap:8px; justify-content:center;">
+            <div style="font-size:9px; color:var(--muted); text-align:center;">
+              <div style="font-size:16px; margin-bottom:2px;">✏️</div>메모
+            </div>
+            <div style="font-size:9px; color:var(--muted); text-align:center;">
+              <div style="font-size:16px; margin-bottom:2px;">⏹</div>종료
+            </div>
+          </div>
+          <div class="ph-divider"></div>
+          <div style="font-size:9px; color:var(--muted);">📌 14:02 — 예산 논의 시작</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 6 · 회의 상세 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 05 · Meeting Detail</div>
+      <div class="slide-eyebrow">AI가 만드는 회의록</div>
+      <div class="slide-title">회의 상세</div>
+      <div class="slide-desc">녹음이 끝나면 AI가 자동으로 요약하고<br>전문 텍스트와 액션 아이템을 추출합니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>AI 자동 요약</strong> — 핵심 결정사항과 논의 내용을 3–5줄로 압축</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>전체 스크립트</strong> — 타임스탬프 포함 전문 텍스트 스크롤 뷰</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>액션 아이템 추출</strong> — 담당자 · 마감일이 자동 매핑된 태스크 리스트</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>공유 / 내보내기</strong> — Notion, 슬랙, 이메일로 즉시 공유 또는 PDF 저장</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>수동 편집</strong> — AI 결과물을 직접 수정하여 최종 회의록 확정</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-topbar">
+            <div class="ph-topbar-title">회의 상세</div>
+            <div class="ph-topbar-icon">↑</div>
+          </div>
+          <div style="font-size:10px; font-weight:600; color:var(--text);">주간 팀 스탠드업</div>
+          <div style="font-size:8.5px; color:var(--muted);">2025.06.09 · 30분 · 6명</div>
+          <div class="ph-divider"></div>
+          <div style="font-size:9px; font-weight:600; color:var(--accent); margin-bottom:4px;">AI 요약</div>
+          <div style="font-size:8.5px; color:var(--muted); line-height:1.6;">
+            이번 주 스프린트 완료율 87% 달성. Q2 출시 일정 1주 연장 결정. 디자인 리뷰는 목요일로 확정됨.
+          </div>
+          <div class="ph-divider"></div>
+          <div style="font-size:9px; font-weight:600; color:var(--accent); margin-bottom:4px;">액션 아이템</div>
+          <div class="ph-task-item">
+            <div class="ph-task-check done"></div>
+            <div class="ph-task-text done">QA 체크리스트 업데이트</div>
+          </div>
+          <div class="ph-task-item">
+            <div class="ph-task-check"></div>
+            <div class="ph-task-text">디자인 시안 공유 (목요일)</div>
+          </div>
+          <div class="ph-task-item">
+            <div class="ph-task-check"></div>
+            <div class="ph-task-text">출시 일정 공지 작성</div>
+          </div>
+          <div style="background:var(--surface2); border-radius:6px; padding:8px; font-size:9px; color:var(--muted); display:flex; align-items:center; gap:6px;">
+            <span>📤</span> Notion / Slack / PDF로 공유
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 7 · 음성 브리핑 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 06 · Voice Briefing</div>
+      <div class="slide-eyebrow">듣는 회의록</div>
+      <div class="slide-title">음성 브리핑</div>
+      <div class="slide-desc">바쁜 이동 중에도 AI가 회의 요약을<br>음성으로 읽어주는 브리핑 기능입니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>TTS 자동 재생</strong> — AI 요약 텍스트를 자연스러운 음성으로 재생</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>재생 속도 조절</strong> — 0.75× ~ 2.0× 속도로 원하는 페이스 설정</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>섹션 이동</strong> — 요약 / 액션 아이템 / 결정사항을 탭으로 빠르게 이동</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>출퇴근 브리핑</strong> — 알림 설정으로 매일 아침 오늘의 회의를 자동 브리핑</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-topbar">
+            <div class="ph-topbar-title">음성 브리핑</div>
+            <div style="font-size:9px; color:var(--muted);">1.5×</div>
+          </div>
+          <div style="text-align:center; padding:8px 0;">
+            <div style="font-size:28px; margin-bottom:4px;">🔊</div>
+            <div style="font-size:10px; font-weight:600; color:var(--text);">주간 팀 스탠드업</div>
+            <div style="font-size:8.5px; color:var(--muted);">AI 요약 재생 중</div>
+          </div>
+          <div class="ph-briefing-wave">
+            <div class="ph-wave-bar" style="height:10px; animation: wave 0.8s ease infinite; animation-delay:0s"></div>
+            <div class="ph-wave-bar" style="height:22px; animation: wave 0.8s ease infinite; animation-delay:0.1s"></div>
+            <div class="ph-wave-bar" style="height:14px; animation: wave 0.8s ease infinite; animation-delay:0.2s"></div>
+            <div class="ph-wave-bar" style="height:30px; animation: wave 0.8s ease infinite; animation-delay:0.3s"></div>
+            <div class="ph-wave-bar" style="height:18px; animation: wave 0.8s ease infinite; animation-delay:0.15s"></div>
+            <div class="ph-wave-bar" style="height:26px; animation: wave 0.8s ease infinite; animation-delay:0.25s"></div>
+            <div class="ph-wave-bar" style="height:12px; animation: wave 0.8s ease infinite; animation-delay:0.05s"></div>
+          </div>
+          <style>@keyframes wave { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(1.8)} }</style>
+          <div style="background:var(--surface2); border-radius:6px; height:4px; position:relative; margin:4px 0;">
+            <div style="position:absolute; left:0; top:0; height:100%; width:45%; background:var(--accent); border-radius:6px;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:8px; color:var(--muted);">
+            <span>1:12</span><span>2:38</span>
+          </div>
+          <div style="display:flex; justify-content:center; gap:16px; margin-top:6px;">
+            <div style="font-size:16px; color:var(--muted);">⏮</div>
+            <div style="font-size:20px; color:var(--accent);">⏸</div>
+            <div style="font-size:16px; color:var(--muted);">⏭</div>
+          </div>
+          <div class="ph-divider"></div>
+          <div style="font-size:8.5px; color:var(--muted); line-height:1.6;">
+            "이번 주 스프린트 완료율 87%를 달성했으며 Q2 출시 일정이..."
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 8 · 할 일 관리 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 07 · Tasks</div>
+      <div class="slide-eyebrow">회의에서 실행으로</div>
+      <div class="slide-title">할 일 관리</div>
+      <div class="slide-desc">회의에서 도출된 액션 아이템을 한곳에서<br>추적하고 완료 처리하는 태스크 허브입니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>자동 태스크 생성</strong> — 회의 요약에서 AI가 추출한 액션 아이템 자동 등록</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>담당자 · 마감일 연결</strong> — 회의 참여자 정보와 연동하여 담당자 자동 배정</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>회의별 필터</strong> — 특정 회의에서 파생된 태스크만 필터링하여 조회</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>완료율 집계</strong> — 전체 / 이번 주 태스크 진행률 요약 표시</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>외부 도구 연동</strong> — Jira, Asana, Notion 등으로 1탭 내보내기</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="ph-topbar">
+            <div class="ph-topbar-title">할 일</div>
+            <div class="ph-topbar-icon">+</div>
+          </div>
+          <div style="display:flex; gap:6px; margin-bottom:4px;">
+            <div style="background:var(--accent); border-radius:6px; padding:4px 10px; font-size:8.5px; font-weight:600; color:white;">전체</div>
+            <div style="background:var(--surface2); border-radius:6px; padding:4px 10px; font-size:8.5px; color:var(--muted);">미완료</div>
+            <div style="background:var(--surface2); border-radius:6px; padding:4px 10px; font-size:8.5px; color:var(--muted);">완료</div>
+          </div>
+          <!-- progress bar -->
+          <div style="background:var(--surface2); border-radius:6px; padding:8px 10px; margin-bottom:4px;">
+            <div style="display:flex; justify-content:space-between; font-size:8px; color:var(--muted); margin-bottom:5px;">
+              <span>이번 주 진행률</span><span style="color:var(--green);">3/5 완료</span>
+            </div>
+            <div style="background:var(--border); border-radius:4px; height:3px;">
+              <div style="width:60%; height:100%; background:var(--green); border-radius:4px;"></div>
+            </div>
+          </div>
+          <div class="ph-task-item">
+            <div class="ph-task-check done"></div>
+            <div>
+              <div class="ph-task-text done">QA 체크리스트 업데이트</div>
+              <div style="font-size:7.5px; color:var(--subtle);">주간 스탠드업 · 박지수</div>
+            </div>
+          </div>
+          <div class="ph-divider"></div>
+          <div class="ph-task-item">
+            <div class="ph-task-check done"></div>
+            <div>
+              <div class="ph-task-text done">출시 일정 공지 초안</div>
+              <div style="font-size:7.5px; color:var(--subtle);">주간 스탠드업 · 김민준</div>
+            </div>
+          </div>
+          <div class="ph-divider"></div>
+          <div class="ph-task-item">
+            <div class="ph-task-check"></div>
+            <div>
+              <div class="ph-task-text">디자인 시안 공유</div>
+              <div style="font-size:7.5px; color:var(--amber);">프로덕트 리뷰 · 내일</div>
+            </div>
+          </div>
+          <div class="ph-divider"></div>
+          <div class="ph-task-item">
+            <div class="ph-task-check"></div>
+            <div>
+              <div class="ph-task-text">API 문서 업데이트</div>
+              <div style="font-size:7.5px; color:var(--red);">기술 회의 · 오늘 마감</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 9 · 마이페이지 ══ -->
+  <div class="slide s-detail">
+    <div class="detail-left">
+      <div class="screen-tag">Screen 08 · My Page</div>
+      <div class="slide-eyebrow">개인화 & 설정</div>
+      <div class="slide-title">마이페이지</div>
+      <div class="slide-desc">계정 관리, 알림 설정, 구독 플랜까지<br>사용자 경험을 커스터마이징합니다.</div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>사용 통계</strong> — 이번 달 총 녹음 시간, 회의 수, 생성된 태스크 수 요약</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>알림 설정</strong> — 브리핑 시간, 마감 리마인더, 요약 완료 푸시 알림 설정</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>연동 서비스 관리</strong> — Google Calendar, Notion, Slack 연결 상태 표시</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>구독 플랜</strong> — Free / Pro / Team 플랜 비교 및 업그레이드</div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-dot"></div>
+          <div class="feature-text"><strong>AI 언어 설정</strong> — 한국어 / 영어 음성 인식 언어 선택</div>
+        </div>
+      </div>
+    </div>
+    <div class="detail-right">
+      <div class="phone">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+            <div style="width:28px; height:28px; border-radius:50%; background:var(--accent); display:flex; align-items:center; justify-content:center; font-size:12px;">👤</div>
+            <div>
+              <div style="font-size:10px; font-weight:600; color:var(--text);">김민준</div>
+              <div style="font-size:8px; color:var(--muted);">Pro 플랜</div>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-bottom:8px;">
+            <div style="background:var(--surface2); border-radius:6px; padding:8px 6px; text-align:center;">
+              <div style="font-size:14px; font-weight:700; color:var(--text);">24</div>
+              <div style="font-size:7px; color:var(--muted);">회의</div>
+            </div>
+            <div style="background:var(--surface2); border-radius:6px; padding:8px 6px; text-align:center;">
+              <div style="font-size:14px; font-weight:700; color:var(--text);">18h</div>
+              <div style="font-size:7px; color:var(--muted);">녹음</div>
+            </div>
+            <div style="background:var(--surface2); border-radius:6px; padding:8px 6px; text-align:center;">
+              <div style="font-size:14px; font-weight:700; color:var(--text);">67</div>
+              <div style="font-size:7px; color:var(--muted);">태스크</div>
+            </div>
+          </div>
+          <div class="ph-divider"></div>
+          <div style="font-size:9px; color:var(--muted); font-weight:500; margin:6px 0 4px;">설정</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0;">
+            <div style="font-size:9px; color:var(--text);">🔔 브리핑 알림</div>
+            <div style="width:24px; height:13px; border-radius:99px; background:var(--accent); position:relative;"><div style="position:absolute; right:2px; top:2px; width:9px; height:9px; border-radius:50%; background:white;"></div></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0;">
+            <div style="font-size:9px; color:var(--text);">🔗 Notion 연동</div>
+            <span class="ph-card-badge badge-green" style="font-size:7.5px;">연결됨</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:6px 0;">
+            <div style="font-size:9px; color:var(--text);">🌐 AI 언어</div>
+            <div style="font-size:9px; color:var(--muted);">한국어</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SLIDE 10 · SUMMARY ══ -->
+  <div class="slide s-last">
+    <div class="slide-eyebrow" style="margin-bottom:8px;">Summary</div>
+    <div class="slide-title" style="font-size:42px; letter-spacing:-0.03em;">회의의 처음부터<br>실행까지, 한 앱으로</div>
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="summary-icon">🎙</div>
+        <div class="summary-label">자동 녹음 &<br>실시간 전사</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">🤖</div>
+        <div class="summary-label">AI 요약 &<br>액션 아이템 추출</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">✅</div>
+        <div class="summary-label">태스크 추적 &<br>완료 관리</div>
+      </div>
+      <div class="summary-card">
+        <div class="summary-icon">🔊</div>
+        <div class="summary-label">음성 브리핑 &<br>알림 자동화</div>
+      </div>
+    </div>
+    <div class="cta-text">총 8개 화면 · 온보딩 → 캘린더 → 녹음 → 상세 → 브리핑 → 태스크 → 마이페이지</div>
+  </div>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const dotsContainer = document.getElementById('dots');
+  const progress = document.getElementById('progress');
+  const slideNum = document.getElementById('slide-num');
+  let current = 0;
+
+  // build dots
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsContainer.appendChild(d);
+  });
+
+  function goTo(n) {
+    slides[current].classList.remove('active');
+    document.querySelectorAll('.nav-dot')[current].classList.remove('active');
+    current = Math.max(0, Math.min(n, slides.length - 1));
+    slides[current].classList.add('active');
+    document.querySelectorAll('.nav-dot')[current].classList.add('active');
+    progress.style.width = ((current + 1) / slides.length * 100) + '%';
+    slideNum.textContent = (current + 1) + ' / ' + slides.length;
+  }
+
+  document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+  document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(current - 1);
+  });
+
+  goTo(0);
+</script>
+</body>
+</html>
