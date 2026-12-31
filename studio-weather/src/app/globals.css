@@ -37,6 +37,7 @@
   display: flex; align-items: center; gap: 28px; padding: 0 var(--gutter);
   background: var(--ink); color: #fff; font-size: 15px;
 }
+.top::after { content: ""; position: absolute; left: 0; bottom: 0; width: 100%; height: 4px; background: var(--warm); transform: scaleX(var(--read, 0)); transform-origin: left; }
 .top a { white-space: nowrap; }
 .brand { font-family: var(--display); font-size: 17px; }
 .top nav { display: flex; gap: 24px; margin-left: auto; }
@@ -94,7 +95,7 @@
 .sym-dot { display: block; width: 26px; height: 26px; border: 4px solid var(--ink); border-radius: 50%; background: var(--sun); }
 
 /* 공통 섹션 */
-.sheet, .night, .choice { padding: var(--gap) var(--gutter); }
+.sheet, .night-stage, .choice { padding: var(--gap) var(--gutter); }
 .sheet { background: var(--sheet); }
 .head { display: grid; grid-template-columns: 1.55fr 1fr; gap: 24px clamp(40px, 7vw, 120px); align-items: end; margin-bottom: clamp(36px, 4.5vw, 64px); }
 .head p { max-width: 34em; }
@@ -128,7 +129,7 @@
 .hours button:hover { background: #1f2947; }
 .hours button[aria-pressed="true"] { background: #26325a; border-color: var(--sun); }
 .hour-name { font-weight: 700; }
-.tube { position: relative; width: 18px; height: 220px; border-radius: 9px; background: #3a456b; }
+.tube { position: relative; width: 18px; height: clamp(90px, 24vh, 220px); border-radius: 9px; background: #3a456b; }
 .tube i { position: absolute; inset: auto 0 0; height: calc(var(--heat) * 1%); border-radius: 9px; background: #f0604f; }
 .hour-value { font: 400 clamp(26px, 2.6vw, 38px)/1 var(--display); }
 .briefing { display: grid; grid-template-columns: 1fr 3.2fr; gap: 24px; padding-top: 32px; min-height: 150px; }
@@ -136,6 +137,23 @@
 .briefing dl { display: grid; grid-template-columns: 1fr 1fr; gap: 24px clamp(24px, 4vw, 64px); }
 .briefing dt { font-weight: 700; }
 .briefing dd { color: #dbe0ee; max-width: 30em; }
+
+.day .briefing > * { animation: arrive 0.35s ease-out; }
+@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+
+/* 챕터 */
+.chapter { position: relative; height: 260svh; }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 520px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: calc(56px + clamp(28px, 6vh, 72px)) var(--gutter) clamp(24px, 5vh, 56px); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stage h2 { position: relative; max-width: 6.4em; font-size: clamp(54px, min(11.5vw, 21vh), 200px); line-height: 1.04; transition: color 0.3s; }
+.stage ol { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ink); color: #c9d0e2; }
+.stage li { padding: 18px 22px 20px; transition: background-color 0.25s, color 0.25s; }
+.stage li[data-on="true"] { background: var(--sun); color: var(--ink); }
+.stage li strong { display: block; font: 400 clamp(24px, 2.6vw, 38px)/1.2 var(--display); }
+.stage li span { display: block; max-width: 24em; margin-top: 6px; font-weight: 500; line-height: 1.6; }
+.chapter-dusk[data-late="true"] h2 { color: #fff; }
+.chapter-wind h2 { max-width: none; }
+.chapter-wind h2 span { display: inline-block; max-width: 6.6em; background: var(--sun); padding: 0.1em 0.2em 0.06em; }
 
 /* 도구 */
 .finding { font-size: clamp(18px, 1.6vw, 22px); margin-bottom: 24px; }
@@ -171,7 +189,7 @@
 .price-rate { text-align: right; white-space: nowrap; font: 400 24px/1 var(--display); }
 
 /* 전망 */
-.outlook { background: var(--sun); padding: var(--gap) var(--gutter); }
+.outlook { overflow-x: clip; background: var(--sun); padding: var(--gap) var(--gutter); }
 .outlook h2 { font-size: clamp(44px, 8vw, 124px); margin-bottom: clamp(32px, 5vw, 72px); }
 .outlook li { display: grid; grid-template-columns: 72px 1.1fr 1.4fr; gap: 12px clamp(20px, 4vw, 64px); align-items: center; padding: 26px 0; border-top: 2.5px solid var(--ink); }
 .outlook svg { width: 60px; fill: none; stroke: var(--ink); stroke-width: 4; stroke-linejoin: round; }
@@ -188,6 +206,28 @@
 .take p { margin-left: 8px; }
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 40px; padding: 28px var(--gutter); border-top: 2.5px solid var(--ink); font-size: 15px; }
 footer p:first-child { font-family: var(--display); }
+
+/* 화면에 들어올 때 */
+.trace { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(0.3, 0, 0.2, 1); }
+[data-cue="wait"] .trace { stroke-dashoffset: 1; }
+.tube i { transition: height 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 70ms), width 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i) * 70ms); }
+[data-cue="wait"] .tube i { height: 0; }
+.heat tbody td { transition: opacity 0.4s calc(var(--i) * 60ms), transform 0.4s calc(var(--i) * 60ms); }
+[data-cue="wait"] .heat tbody td, [data-cue="wait"].scroll-x tbody td { opacity: 0; transform: scale(0.8); }
+.rail .to { transition: left 0.9s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--i) * 80ms); }
+.rail .bar { transition: opacity 0.3s calc(0.8s + var(--i) * 80ms); }
+[data-cue="wait"] .rail .to { left: var(--from) !important; }
+[data-cue="wait"] .rail .bar { opacity: 0; }
+.outlook li > * { transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.5s; }
+.outlook [data-cue="wait"] li > * { transform: translateX(60px); opacity: 0; }
+.outlook li:nth-child(2) > * { transition-delay: 0.12s; }
+.outlook li:nth-child(3) > * { transition-delay: 0.24s; }
+
+@media (min-width: 1001px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .night { height: 340vh; }
+  .night-stage { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; padding-block: 72px 24px; }
+  .night .head { margin-bottom: clamp(24px, 4vh, 56px); }
+}
 
 @media (max-width: 1000px) {
   .summary, .head { grid-template-columns: 1fr; }
@@ -216,8 +256,15 @@ footer p:first-child { font-family: var(--display); }
   .hour-name { justify-self: start; }
   .tube { width: 100%; height: 14px; }
   .tube i { inset: 0 auto 0 0; height: auto; width: calc(var(--heat) * 1%); }
+  [data-cue="wait"] .tube i { width: 0; height: auto; }
   .hour-value { font-size: 22px; justify-self: end; }
   .briefing, .briefing dl { grid-template-columns: 1fr; gap: 16px; }
+  .briefing { min-height: 290px; align-content: start; }
+  .chapter { height: 220svh; }
+  .stage h2 { font-size: clamp(50px, 17vw, 110px); }
+  .stage ol { display: block; }
+  .stage li { display: none; }
+  .stage li[data-on="true"] { display: block; min-height: 126px; }
   .prices li { grid-template-columns: 1fr auto; gap: 8px 16px; }
   .rail { grid-column: 1 / -1; grid-row: 2; }
   .price-value { grid-row: 3; text-align: left; }
@@ -229,4 +276,6 @@ footer p:first-child { font-family: var(--display); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .chapter { height: 100svh; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

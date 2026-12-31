@@ -19,7 +19,7 @@ export function CriteriaTable() {
       <p className="finding" aria-live="polite">
         <strong>{CRITERIA[sort]}</strong> 기준을 가장 많이 꼽은 분야는 <strong>{top.name}</strong> 도구입니다. 응답자 100명 중 {top.scores[sort]}명이 골랐습니다.
       </p>
-      <div className="scroll-x" tabIndex={0} role="region" aria-label="도구별 선택 기준 표">
+      <div className="scroll-x" data-cue="" tabIndex={0} role="region" aria-label="도구별 선택 기준 표">
         <table className="heat">
           <thead>
             <tr>
@@ -35,11 +35,11 @@ export function CriteriaTable() {
             </tr>
           </thead>
           <tbody>
-            {rows.map((t) => (
+            {rows.map((t, r) => (
               <tr key={t.name}>
                 <th scope="row">{t.name}</th>
                 {t.scores.map((v, i) => (
-                  <td key={CRITERIA[i]} style={shade(v)} title={`${t.name}, ${CRITERIA[i]}: ${v}%`}>{v}</td>
+                  <td key={CRITERIA[i]} style={{ ...shade(v), "--i": r + i } as React.CSSProperties} title={`${t.name}, ${CRITERIA[i]}: ${v}%`}>{v}</td>
                 ))}
               </tr>
             ))}

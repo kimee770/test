@@ -22,7 +22,8 @@ npm run dev
 
 - `src/lib/data.ts`: 데이터와 CSV
 - `src/lib/field.ts`: 온도장 계산, 등온선과 전선 그리기
-- `src/components/report/`: 지도, 추세 차트, 단계 예보, 기준 표, 단가, 자료 받기
+- `src/lib/scenes.ts`: 스크롤로 움직이는 챕터 장면(전선, 노을, 바람)
+- `src/components/report/`: 챕터, 지도, 추세 차트, 단계 예보, 기준 표, 단가, 자료 받기
 - `src/app/globals.css`: 색, 서체, 레이아웃
 
 서체는 Gasoek One과 IBM Plex Sans KR(모두 SIL OFL)입니다.

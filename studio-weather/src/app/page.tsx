@@ -1,10 +1,12 @@
+import { Chapter } from "@/components/report/Chapter";
 import { CriteriaTable } from "@/components/report/CriteriaTable";
 import { DayForecast } from "@/components/report/DayForecast";
 import { PriceShift } from "@/components/report/PriceShift";
+import { ScrollCues } from "@/components/report/ScrollCues";
 import { TakeHome } from "@/components/report/TakeHome";
 import { TrendChart } from "@/components/report/TrendChart";
 import { WeatherMap } from "@/components/report/WeatherMap";
-import { AVERAGE, LAST, STATIONS } from "@/lib/data";
+import { AVERAGE, CRITERIA, LAST, PRICES, STAGES, STATIONS, TOOLS } from "@/lib/data";
 
 const NAV = [
   ["#trend", "열두 달"],
@@ -21,8 +23,18 @@ export default function Home() {
   const hottest = byHeat[0];
   const coolest = byHeat[byHeat.length - 1];
 
+  const degree = (month: number) => `${Math.round(AVERAGE.paid[month])}°`;
+  const heat = (name: string) => `${STAGES.find((x) => x.name === name)?.heat}°`;
+  const score = (tool: string, criterion: (typeof CRITERIA)[number]) =>
+    `${TOOLS.find((x) => x.name === tool)?.scores[CRITERIA.indexOf(criterion)]}%`;
+  const price = (name: string) => {
+    const x = PRICES.find((item) => item.name === name);
+    return x ? `${x.before}만원에서 ${x.after}만원으로` : "";
+  };
+
   return (
     <>
+      <ScrollCues />
       <header className="top">
         <a href="#map" className="brand">작업실 기상도</a>
         <nav aria-label="본문">
@@ -63,6 +75,16 @@ export default function Home() {
           </dl>
         </section>
 
+        <Chapter
+          scene="fronts"
+          title="전선 셋이 지나갔다"
+          steps={[
+            { label: `1월 ${degree(0)}`, text: "한랭전선. 의뢰받은 일에는 다들 AI를 아꼈습니다." },
+            { label: `7월 ${degree(6)}`, text: "온난전선. 여름을 지나며 여섯 분야가 모두 1월보다 더워졌습니다." },
+            { label: `10월 ${degree(9)}`, text: "폐색전선. 뒤따르던 의뢰 작업이 개인 작업을 따라잡았습니다." },
+          ]}
+        />
+
         <section className="sheet" id="trend">
           <div className="head">
             <h2>10월, 의뢰 작업이 개인 작업을 앞질렀다</h2>
@@ -71,13 +93,32 @@ export default function Home() {
           <TrendChart />
         </section>
 
-        <section className="night" id="day">
+        <Chapter
+          scene="dusk"
+          title="하루 안에도 계절이 있다"
+          steps={[
+            { label: `조사 ${heat("조사")}`, text: "해가 가장 높은 때. 자료를 모으는 일은 대부분 기계와 합니다." },
+            { label: `제작 ${heat("제작")}`, text: "해 질 녘. 반복은 맡기고 마감은 손으로 합니다." },
+            { label: `의뢰 접수 ${heat("의뢰 접수")}`, text: "밤. 사람을 만나는 일에는 거의 쓰지 않습니다." },
+          ]}
+        />
+
+        <DayForecast>
           <div className="head">
             <h2>조사는 한낮, 의뢰 접수는 새벽</h2>
             <p>프로젝트 하나를 여덟 단계로 나누면 온도 차가 큽니다. 자료를 다루는 단계는 뜨겁고 사람을 만나는 단계는 서늘합니다. 단계를 눌러 보세요.</p>
           </div>
-          <DayForecast />
-        </section>
+        </DayForecast>
+
+        <Chapter
+          scene="wind"
+          title="바람의 방향이 정해졌다"
+          steps={[
+            { label: `음성 ${score("음성", "저작권 안심")}`, text: "흩어진 바람. 음성 도구는 저작권 걱정이 없는지부터 봅니다." },
+            { label: `코드 ${score("코드", "기존 도구 연결")}`, text: "모이는 바람. 코드 도구는 쓰던 환경에 붙는지를 봅니다." },
+            { label: "브랜드 가이드", text: `한쪽으로 부는 바람. 판단이 드는 일의 값이 ${price("브랜드 가이드")} 올랐습니다.` },
+          ]}
+        />
 
         <section className="choice" id="choice">
           <div className="head">
@@ -97,7 +138,7 @@ export default function Home() {
 
         <section className="outlook" id="outlook">
           <h2>2027년 예보</h2>
-          <ol>
+          <ol data-cue="">
             <li>
               <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="13" /><path d="M32 4v9M32 51v9M4 32h9M51 32h9M12 12l6.5 6.5M45.5 45.5 52 52M52 12l-6.5 6.5M18.5 45.5 12 52" /></svg>
               <h3>영상과 웹은 맑고 더움</h3>

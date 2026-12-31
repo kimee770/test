@@ -51,7 +51,7 @@ export function TrendChart() {
   };
 
   return (
-    <div className="panel">
+    <div className="panel" data-cue="">
       <div className="toolbar">
         <div className="chips" role="group" aria-label="분야 선택">
           {OPTIONS.map((o) => (
@@ -129,7 +129,7 @@ export function TrendChart() {
               {month !== null && <line x1={x(month)} x2={x(month)} y1={M.top} y2={height - M.bottom} stroke="#131B33" />}
               {series.map((s, k) => (
                 <g key={s.key}>
-                  <path d={path(s.values)} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+                  <path className="trace" pathLength={1} d={path(s.values)} fill="none" stroke={s.color} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
                   <line x1={x(LAST) + 7} y1={ends[k]} x2={x(LAST) + 15} y2={labels[k]} stroke="#4C5670" />
                   <circle cx={x(month ?? LAST)} cy={y(s.values[month ?? LAST])} r={5} fill={s.color} stroke="#F7F8F6" strokeWidth={2} />
                   <text x={x(LAST) + 19} y={labels[k] - 2} fill="#131B33" fontSize={17} fontWeight={700}>{Math.round(s.values[LAST])}°</text>
