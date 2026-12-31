@@ -1,0 +1,37 @@
+{
+  "name": "studio-weather",
+  "version": "0.1.0",
+  "private": true,
+  "description": "작업실 기상도 2026 — 인터랙티브 데이터 리포트",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "check": "npm run lint && npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "@fontsource/gasoek-one": "^6.0.1",
+    "@fontsource/ibm-plex-sans-kr": "^6.0.1",
+    "d3-contour": "^4.0.3",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/d3-contour": "^3.0.6",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}
